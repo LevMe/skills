@@ -17,6 +17,7 @@
 - 图题、表题和图表目录条目使用 1.25 倍行距。
 - 公式使用原生可编辑 OMML，不使用 MathType OLE 或原始 LaTeX。
 - 自带只读结构审计脚本，检查 DOCX 结构、直接格式、技术段落、表格分页和页脚字段问题。
+- 视觉验收采用分层策略：优先使用 `documents` 技能的无界面渲染器；Word COM 仅作为可选路径，不能作为必需依赖。
 
 ## 安装
 
@@ -65,11 +66,15 @@ macOS 或 Linux：
 
 ## 视觉验收
 
-结构审计不能代替视觉验收。Windows 有 Microsoft Word 时，执行：
+结构审计不能代替视觉验收。首选使用 `documents` 技能提供的 `render_docx.py`，在受控的 LibreOffice 配置下将 DOCX 渲染为 PDF 和页面 PNG，再逐页检查。渲染目录必须位于系统临时目录或用户明确指定的验收目录。
+
+如果用户已经用 Word 界面导出 PDF，可以直接检查该 PDF；这是判断 Word 最终分页、字体回退、页眉页脚和字段结果的最高一致性路径，但需要用户手动导出。
+
+Windows 脚本仅作为可选路径：
 
     powershell -File chinese-docx-format/scripts/render_docx_windows.ps1 -InputPath 输入.docx -OutputDirectory 渲染目录
 
-脚本使用 Windows PowerShell 5.1 调用 Microsoft Word 原生导出 PDF，再用环境中的 Poppler 转为页面图片并逐页检查；论文模式会保留用户页眉文字并使用页眉距 1.5 cm、页脚距 1.75 cm的节属性；所有模式使用统一普通页脚和一个 PAGE 字段，不启用未配套的首页或奇偶页脚，也不启用前置罗马数字页码。LibreOffice 不是硬依赖。脚本会先检查 Word 是否能创建临时文档，失败时直接报告工作文件环境问题。没有可用 Word 渲染器时，只能交付结构检查结果，并明确标注“视觉验收未完成”。PDF、PNG 和审计报告应写入临时目录，不应写入用户源目录。
+该脚本使用 Windows PowerShell 5.1 调用 Microsoft Word 导出 PDF，再用 Poppler 转为页面图片；它不会修改输入文档，但 Word COM 属于非稳定的自动化依赖，不能因为本机安装了 Word 就强制调用。没有可用渲染器时，只能交付结构检查结果，并明确标注“视觉验收未完成”。PDF、PNG 和审计报告应写入临时目录，不应写入用户源目录。
 
 ## 文件说明
 
@@ -83,7 +88,7 @@ macOS 或 Linux：
 | scripts/build_base_template.py | 可重复生成干净基线模板 |
 | scripts/format_chinese_docx.py | 将已有 DOCX 迁移到新输出文件 |
 | scripts/audit_chinese_docx.py | 只读结构审计器 |
-| scripts/render_docx_windows.ps1 | 使用 Microsoft Word 导出 PDF 的视觉验收脚本 |
+| scripts/render_docx_windows.ps1 | 可选的 Microsoft Word PDF 渲染脚本，不是默认验收路径 |
 
 ## 适用边界
 

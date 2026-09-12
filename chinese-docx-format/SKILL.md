@@ -27,10 +27,10 @@ description: "控制中文 DOCX 文档的非内容格式：字体、字号、版
 10. 参考文献只能格式化用户提供的信息；缺少作者、年份、卷期、页码等信息时保留缺失并报告，不得联网臆造。
 11. 公式的目标格式必须是原生可编辑 OMML。模板不得携带 MathType/OLE 公式；输入文档若已有旧 OLE，为避免内容丢失可以原样保留，但必须在审计报告中标记，不能宣称其已转换为 OMML。
 12. 图像优先使用行内对象；表格必须设置版心内的合理列宽、可扩展行高、可见网格边框和跨页重复表头；不得用固定行高制造截断风险。
-13. 完成后必须运行结构审计。Windows 有 Microsoft Word 时，必须使用本技能的 Word 原生 PDF 渲染脚本，再把 PDF 转为 PNG 并逐页检查；不把 LibreOffice 作为硬依赖。没有可用渲染器时可以结构交付，但必须明确写出“视觉验收未完成”，不得宣称版式已视觉通过。
+13. 完成后必须运行结构审计，并按可用性选择视觉验收路径：优先使用 `documents` 技能提供的无界面 DOCX→PDF/PNG 渲染器；用户已在交互式 Word 中导出 PDF 时，可检查该 PDF；Word COM 脚本只能作为用户明确要求且交互式环境可用时的可选路径。不得因为安装了 Word 就强制调用 COM。没有可用渲染器时可以结构交付，但必须明确写出“视觉验收未完成”，不得宣称版式已视觉通过。
 14. 不得为一次文档任务在用户源目录生成 Python、JSON、PDF、PNG 或其他中间文件。中间产物统一写入系统临时目录；用户目录只写入用户明确指定的最终 DOCX。
 
-在 Windows 上，Microsoft Word 是 DOCX 视觉验收的首选基准；LibreOffice 只能作为可选备用渲染器，不能用来掩盖未完成的 Word 验收。
+在 Windows 上，实际 Word 界面是最终人工验收基准；自动化验收优先使用 `documents` 技能的无界面渲染器。LibreOffice 渲染结果用于自动发现布局问题，不等同于 Word 最终分页。Word COM 不作为本技能的强制依赖。
 
 ## 默认基线
 
@@ -57,8 +57,13 @@ description: "控制中文 DOCX 文档的非内容格式：字体、字号、版
 5. 按条件创建摘要、英文摘要、目录、图表、公式、参考文献和附录。目录使用真实 TOC 字段；公式使用 OMML；编号使用字段或编号定义。表格完成版心宽度和列宽检查后再交付。
 6. 运行只读审计：
    python scripts/audit_chinese_docx.py 输入.docx --profile auto --require-baseline --json 审计报告.json
-7. Windows 有 Microsoft Word 时，运行 `scripts/render_docx_windows.ps1` 导出 PDF，再用 Poppler 将 PDF 转为 PNG，逐页检查。字段、目录和页码在 Word 中可能需要更新；结构审计不能替代视觉验收。渲染目录必须使用系统临时目录或用户明确指定的验收目录。
-8. 交付前报告模式、实际执行的检查、视觉验收状态、内容/对象保留结果，以及没有被改动的原始文件。结构审计通过不等于视觉通过；无可用 Word 时必须写明“视觉验收未完成”。
+7. 进行视觉验收时按以下顺序选择：
+   - 首选 `documents` 技能的 `render_docx.py`，使用其受控的 LibreOffice 配置生成 PDF 和 `page-N.png`，逐页检查。
+   - 如果用户已经在 Word 界面导出 PDF，则检查用户提供的 PDF；不要为了自动化而再次调用 Word COM。
+   - 只有用户明确要求且当前运行环境确认可交互时，才可调用 `scripts/render_docx_windows.ps1`。该脚本是可选诊断/验收路径，不是默认流程。
+   - 没有可用渲染器时只交付结构结果，并标记“视觉验收未完成”。
+   字段、目录和页码可能需要在 Word 界面中更新；结构审计不能替代视觉验收。所有渲染目录必须使用系统临时目录或用户明确指定的验收目录。
+8. 交付前报告模式、实际执行的检查、视觉验收状态、内容/对象保留结果，以及没有被改动的原始文件。结构审计通过不等于视觉通过；Word COM 失败时不得把它描述为文档格式失败，也不得伪造视觉通过结论。
 9. 不得调用项目目录中为某一份文档临时编写的内容生成器绕过本技能；需要生成内容时，先生成 DOCX，再用本技能迁移到标准基线。
 
 ## 模式差异
@@ -83,4 +88,4 @@ description: "控制中文 DOCX 文档的非内容格式：字体、字号、版
 - 基线模板生成器：scripts/build_base_template.py
 - 已有 DOCX 迁移器：scripts/format_chinese_docx.py
 - 只读结构审计：scripts/audit_chinese_docx.py
-- Word 原生 PDF 渲染：scripts/render_docx_windows.ps1
+- 可选 Word PDF 渲染：scripts/render_docx_windows.ps1（不作为默认验收路径）

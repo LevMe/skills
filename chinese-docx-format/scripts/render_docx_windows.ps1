@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)]
     [string]$InputPath,
 
@@ -9,7 +9,6 @@ param(
 $ErrorActionPreference = "Stop"
 $word = $null
 $document = $null
-$probe = $null
 
 try {
     if ($PSVersionTable.PSEdition -ne "Desktop") {
@@ -23,22 +22,14 @@ try {
     $stem = [System.IO.Path]::GetFileNameWithoutExtension($resolvedInput)
     $pdfPath = Join-Path $resolvedOutput ($stem + ".pdf")
 
-    # Probe Word before opening the input document.
+    # 仅在用户明确选择此可选路径时调用 Word COM。
     $word = New-Object -ComObject Word.Application
     if ($null -eq $word) {
         throw "Microsoft Word COM could not be created."
     }
     $word.Visible = $false
     $word.DisplayAlerts = 0
-    $probe = $word.Documents.Add()
-    if ($null -eq $probe) {
-        throw "Microsoft Word could not create a temporary document."
-    }
-    $probe.Close()
-    [System.Runtime.InteropServices.Marshal]::ReleaseComObject($probe) | Out-Null
-    $probe = $null
-
-    # Open the input read-only, update fields, and export without saving it.
+    # 直接只读打开目标文档，不额外创建空白文档探测环境。
     $document = $word.Documents.Open($resolvedInput, $false, $true, $false)
     if ($null -eq $document) {
         throw "Microsoft Word could not open the input DOCX."
@@ -82,13 +73,10 @@ try {
     Write-Output ("PNG_COUNT=" + $pngFiles.Count)
 }
 catch {
-    throw ("Word DOCX render failed: " + $_.Exception.Message)
+    Write-Error ("Word COM 视觉验收未完成：" + $_.Exception.Message) -ErrorAction Continue
+    exit 2
 }
 finally {
-    if ($null -ne $probe) {
-        try { $probe.Close() } catch { }
-        try { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($probe) | Out-Null } catch { }
-    }
     if ($null -ne $document) {
         try { $document.Close() } catch { }
         try { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($document) | Out-Null } catch { }
