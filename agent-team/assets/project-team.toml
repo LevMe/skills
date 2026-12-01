@@ -1,0 +1,13 @@
+# 项目级覆盖：只写需要改的键，其余继承全局配置。
+# 本文件由 team.py init 创建；请不要把 token 或密码写进来。
+
+[team]
+name = ""
+
+# [codex]
+# path = ""
+
+# [apifox]
+# team_id = ""
+# project = ""
+# environment = ""

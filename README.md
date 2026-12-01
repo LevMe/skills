@@ -6,7 +6,10 @@
 
 | 目录 | 名称 | 用途 |
 | --- | --- | --- |
+| [agent-team](./agent-team/) | AI 开发团队 | 组建并管理 AI 开发团队，按需求确认、方案评审、开发、验收的完整流程推进项目 |
+| [ai-native-workspace](./ai-native-workspace/) | AI Native 工作区 | 按 AI Native 规范创建、改造和维护工作区，用根 AGENTS.md 统一项目、规则和入口 |
 | [chinese-docx-format](./chinese-docx-format/) | 标准中文文档格式 | 控制中文 DOCX 的字体、版式、标题、图表、公式、引用、参考文献、附录和页码等非内容格式 |
+| [version-lite](./version-lite/) | 版本号与发布规范 | 统一提交版本前缀，以及发布打包、打 tag 的流程 |
 
 ## 安装
 

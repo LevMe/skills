@@ -1,0 +1,58 @@
+# agent-team 全局配置模板
+# 复制到 ~/.config/agent-team/team.toml 后按需修改。
+# 模型留空 = 不传 -m，使用 Codex 默认模型；effort 留空 = 不传 reasoning effort。
+
+[team]
+name = ""
+language = "zh-CN"
+max_plan_rounds = 3             # 同一份 plan-vN 的双 PM 评审轮次上限；第 4 轮需 --force 且用户批准
+max_dev_rework = 2
+max_devs = 4
+worker_timeout_seconds = 1800   # 角色未设 timeout 时用这个值
+retry = 1
+shell = ""                   # 空 = 自动检测 pwsh / powershell / cmd / bash
+
+[codex]
+path = ""                    # 空 = PATH 或桌面版 bin 自动查找
+extra_args = []
+
+[gm]
+model = ""                   # 建议填当前 Codex 会话模型；空 = 不检查
+effort = "medium"
+
+[pm1]
+model = ""
+effort = ""
+sandbox = "read-only"
+
+[pm2]
+model = ""
+effort = ""
+sandbox = "read-only"
+
+[review1]
+model = ""
+effort = ""
+sandbox = "read-only"
+timeout = 0                  # 秒；0 = 用 [team].worker_timeout_seconds，长评审可设 3600
+
+[review2]
+model = ""
+effort = ""
+sandbox = "read-only"
+timeout = 0                  # 秒；0 = 用 [team].worker_timeout_seconds，长评审可设 3600
+
+[dev]
+model = ""
+effort = ""
+sandbox = "workspace-write"
+count = 2
+
+[apifox]
+enabled = true
+team_id = ""
+project = ""
+create_project_if_missing = true
+allow_create_endpoints = false
+env_file = ".team/.env"
+environment = ""

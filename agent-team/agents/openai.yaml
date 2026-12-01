@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Team"
+  short_description: "组建 AI 开发团队：总经理、PM、开发、评审按阶段协作并验收"
+  default_prompt: "使用 agent-team 组建开发团队，先确认需求和验收标准，再定方案。"
